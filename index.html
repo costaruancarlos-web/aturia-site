@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aturia Ideas — Regimes, Moda e Estrutura de Mercado</title>
+  <style>
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .control-panel {
+      padding: 20px;
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      position: sticky;
+      top: 90px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #dce6ff;
+      font-size: .95rem;
+      font-weight: 600;
+    }
+
+    .field input[type="range"],
+    .field input[type="number"] {
+      width: 100%;
+    }
+
+    .field input[type="number"] {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      outline: none;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .field output {
+      display: inline-block;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      color: #dce8ff;
+      text-align: center;
+      min-width: 76px;
+    }
+
+    .calc-results {
+      display: grid;
+      gap: 16px;
+    }
+
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .mini-metric {
+      padding: 16px;
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .mini-metric span {
+      display: block;
+      color: var(--muted);
+      font-size: .92rem;
+      margin-bottom: 6px;
+    }
+
+    .mini-metric strong {
+      font-size: 1.2rem;
+    }
+
+    .chart-card {
+      padding: 18px;
+      background: var(--card-strong);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: rgba(6,12,24,.55);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: .92rem;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .calc-grid,
+      .mini-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .control-panel {
+        position: static;
+      }
+    }
+    :root {
+      --bg: #08101f;
+      --bg-2: #0d1730;
+      --card: rgba(255,255,255,.04);
+      --card-strong: rgba(255,255,255,.06);
+      --text: #eef2ff;
+      --muted: #aeb9da;
+      --accent: #8cb6ff;
+      --accent-2: #4f7ef7;
+      --good: #8ff0b8;
+      --warn: #ffd38a;
+      --border: rgba(255,255,255,.08);
+      --shadow: 0 16px 40px rgba(0,0,0,.22);
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(79,126,247,.18), transparent 22%),
+        radial-gradient(circle at top left, rgba(140,182,255,.09), transparent 18%),
+        linear-gradient(180deg, var(--bg), var(--bg-2));
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(8,16,31,.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: .4px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a,
+    .btn {
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      padding: 10px 14px;
+      border-radius: 12px;
+      transition: .2s ease;
+      display: inline-block;
+    }
+
+    .nav-links a:hover,
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      padding: 56px 0 28px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero-card,
+    .card,
+    .section,
+    .metric,
+    .quote,
+    .formula {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 28px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(140,182,255,.12);
+      color: #d8e6ff;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 1.08;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 760px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(79,126,247,.95), rgba(140,182,255,.95));
+      color: white;
+      border-color: transparent;
+    }
+
+    .side-panel {
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 10px 0 30px;
+    }
+
+    .metric {
+      padding: 18px;
+    }
+
+    .metric h3 {
+      margin: 0 0 10px;
+      font-size: .95rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric strong {
+      font-size: 1.55rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .section {
+      padding: 26px;
+      margin-bottom: 22px;
+    }
+
+    .section h2 {
+      margin-top: 0;
+      font-size: 1.6rem;
+    }
+
+    .section p,
+    .section li {
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      padding: 20px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(140,182,255,.14);
+      color: #d3e3ff;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+    }
+
+    .card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .formula {
+      padding: 18px 20px;
+      margin: 16px 0;
+      font-family: Consolas, Monaco, monospace;
+      color: #dce8ff;
+      overflow-x: auto;
+    }
+
+    .quote {
+      padding: 22px;
+      border-left: 4px solid var(--accent);
+      margin: 18px 0;
+      color: #dce7ff;
+      font-size: 1.03rem;
+    }
+
+    ul.clean {
+      padding-left: 18px;
+      margin: 10px 0 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .timeline-item {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card-strong);
+    }
+
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: #dce6ff;
+      background: rgba(255,255,255,.04);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+
+    footer {
+      margin: 36px 0 18px;
+      padding-top: 20px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .two-col,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">Aturia Ideas</a>
+      <div class="nav-links">
+        <a href="#tese">Tese</a>
+        <a href="#dados">Dados</a>
+        <a href="#modelo">Modelo</a>
+        <a href="#aplicacoes">Aplicações</a>
+        <a href="#publicacoes">Publicações</a>
+        <a href="#calculadora">Calculadora</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap" id="top">
+    <section class="hero">
+      <div class="hero-card">
+        <span class="eyebrow">Pesquisa aplicada • macro • renda fixa • quant</span>
+        <h1>Moda dinâmica como leitura de regime, estrutura e dominância de mercado</h1>
+        <p class="lead">Este espaço organiza uma ideia central: a média pode ser deslocada por choques, mas a moda, quando se desloca com persistência, sugere mudança estrutural. A proposta é usar densidade, classes, persistência e volatilidade para distinguir ruído, transição e mudança real no regime.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#modelo">Ver modelo AMRI</a>
+          <a class="btn" href="#publicacoes">Ler publicações</a>
+        </div>
+      </div>
+
+      <aside class="hero-card side-panel">
+        <div>
+          <span class="tag">Insight central</span>
+          <h3 style="margin:0 0 8px;">A média resume. A moda localiza.</h3>
+          <p style="margin:0; color:var(--muted);">A região modal mostra onde o sistema realmente opera. Quando ela muda de faixa por tempo suficiente, o regime muda.</p>
+        </div>
+        <div>
+          <span class="tag">Leitura dos dados</span>
+          <p style="margin:0; color:var(--muted);">Nos dados mensais de CDI apresentados, a moda superou a média, sugerindo que a maior densidade histórica ficou em níveis mais altos de taxa do que a média simples faz parecer.</p>
+        </div>
+        <div>
+          <span class="tag">Aplicação</span>
+          <p style="margin:0; color:var(--muted);">CDI, poupança, CDB, spread bancário, câmbio, curva de juros, commodities e regimes de liquidez.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="metric-grid">
+      <div class="metric">
+        <h3>Pergunta principal</h3>
+        <strong>Ruído ou estrutura?</strong>
+        <span>Separar oscilação local de mudança persistente no regime.</span>
+      </div>
+      <div class="metric">
+        <h3>Núcleo do modelo</h3>
+        <strong>ΔModa + σ + Persistência</strong>
+        <span>Uma leitura mais aderente ao comportamento real da distribuição.</span>
+      </div>
+      <div class="metric">
+        <h3>Resultado esperado</h3>
+        <strong>Classificar regime</strong>
+        <span>Estável, Ruído, Transição ou Mudança Estrutural.</span>
+      </div>
+    </section>
+
+    <section class="section" id="tese">
+      <h2>Tese central</h2>
+      <p>O ponto decisivo na análise econômica e financeira não é apenas a oscilação observada, mas o deslocamento persistente da região de maior densidade dos dados. Eventos extremos podem alterar a média e inflar a volatilidade, mas nem sempre mudam a estrutura real do sistema. Já a migração da moda entre classes temporais pode indicar alteração de regime.</p>
+      <div class="quote">“A média pode ser deslocada pelo evento. A moda é construída pelo sistema.”</div>
+      <p>Essa ideia ganha força quando aplicada ao CDI, à poupança e aos spreads de CDB. Em vez de olhar apenas a rentabilidade média, a leitura passa a buscar onde a distribuição realmente vive e se essa região está mudando de forma persistente.</p>
+    </section>
+
+    <section class="section" id="dados">
+      <h2>Base empírica e leitura dos dados</h2>
+      <div class="two-col">
+        <div class="card">
+          <span class="tag">CDI mensal</span>
+          <h3>Leitura estrutural</h3>
+          <p>Os dados mensais de CDI apresentados de 2004 em diante mostram diferentes regimes monetários. Em vários trechos, a distribuição concentrou-se em faixas mais elevadas do que a média agregada sugere, especialmente porque períodos de juros muito baixos puxam a média para baixo.</p>
+          <p>Isso fortalece a interpretação de que, em determinados horizontes, a <strong class="good">moda teve retorno dominante superior à média</strong>.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Poupança</span>
+          <h3>Benchmark fixo de regime</h3>
+          <p>A poupança entra como referência estrutural. Ao manter média e moda da poupança fixas no gráfico e deixar o CDI variar por cenário, é possível medir dominância de regime com clareza.</p>
+          <p>Essa comparação é útil para comunicação simples, material didático, blog e também para construção de calculadoras interativas.</p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Elemento</th>
+            <th>Leitura</th>
+            <th>Uso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Média</td>
+            <td>Resumo agregado do conjunto</td>
+            <td>Boa para expectativa, fraca para regime</td>
+          </tr>
+          <tr>
+            <td>Moda</td>
+            <td>Região de maior densidade</td>
+            <td>Boa para identificar regime dominante</td>
+          </tr>
+          <tr>
+            <td>Volatilidade</td>
+            <td>Amplitude de dispersão</td>
+            <td>Distinguir estabilidade de ruído</td>
+          </tr>
+          <tr>
+            <td>Persistência</td>
+            <td>Continuidade do deslocamento</td>
+            <td>Separar transição de mudança estrutural</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="modelo">
+      <h2>AMRI — Aturia Modal Regime Indicator</h2>
+      <p>O framework parte de classes temporais e da observação da região modal em cada janela. A ideia não é apenas medir dispersão, mas acompanhar o deslocamento da densidade com persistência suficiente para caracterizar mudança real de regime.</p>
+      <div class="formula">Regime_t = f(ΔModa_t, σ_t, persistência)</div>
+      <ul class="clean">
+        <li><strong>Moda_t</strong>: região de maior densidade da série em uma janela</li>
+        <li><strong>ΔModa_t</strong>: deslocamento da moda entre janelas consecutivas</li>
+        <li><strong>σ_t</strong>: volatilidade local</li>
+        <li><strong>Persistência</strong>: número de períodos seguidos em que a moda muda de classe na mesma direção</li>
+      </ul>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <strong>Estável</strong>
+          Delta da moda pequeno e volatilidade controlada. O sistema continua operando na mesma faixa estrutural.
+        </div>
+        <div class="timeline-item">
+          <strong>Ruído</strong>
+          Volatilidade alta, mas sem deslocamento relevante da região modal. Há barulho, não mudança estrutural.
+        </div>
+        <div class="timeline-item">
+          <strong>Transição</strong>
+          A moda começa a migrar, mas ainda sem persistência suficiente para cravar novo regime.
+        </div>
+        <div class="timeline-item">
+          <strong>Mudança Estrutural</strong>
+          A moda muda de classe com intensidade e persistência. O sistema passou a operar em novo patamar.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aplicacoes">
+      <h2>Aplicações práticas</h2>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">Renda Fixa</span>
+          <h3>CDI vs poupança</h3>
+          <p>Comparar a moda do CDI com média e moda da poupança para saber se o regime dominante realmente supera o benchmark mais simples do investidor brasileiro.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Crédito</span>
+          <h3>Spread de CDB</h3>
+          <p>Observar o spread sobre CDI para distinguir marketing de captação, ajuste marginal e estresse estrutural no risco de crédito bancário.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Macro</span>
+          <h3>Curva de juros e câmbio</h3>
+          <p>Usar a migração modal para detectar novo regime monetário, stress cambial ou mudança de prêmio de risco.</p>
+        </article>
+        <article class="card">
+          <span class="tag">Quant</span>
+          <h3>Monte Carlo + moda terminal</h3>
+          <p>Juntar GBM, distribuição terminal, média, moda e desvio modal em relação ao valor atual para ler cenário mais provável e transição de regime.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="calculadora">
+      <h2>Calculadora de cenário — CDI, poupança e juros compostos</h2>
+      <p>Altere os valores e observe em tempo real como o capital evolui. A poupança permanece fixa como benchmark estrutural, enquanto o CDI muda de regime conforme o cenário definido. A lógica aqui é simples: ver quando o regime dominante do CDI supera a referência fixa da poupança.</p>
+
+      <div class="calc-grid">
+        <div class="control-panel">
+          <div class="field">
+            <label for="capitalInput">Capital inicial (R$)</label>
+            <input id="capitalInput" type="number" value="10000" min="100" step="100" />
+          </div>
+
+          <div class="field">
+            <label for="mesesRange">Meses</label>
+            <div class="range-row">
+              <input id="mesesRange" type="range" min="6" max="120" step="6" value="24" />
+              <output id="mesesOut">24</output>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cdiRange">CDI médio mensal (%)</label>
+            <div class="range-row">
+              <input id="cdiRange" type="range" min="0.20" max="1.50" step="0.01" value="0.90" />
+              <output id="cdiOut">0,90</output>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="volRange">Volatilidade mensal do CDI</label>
+            <div class="range-row">
+              <input id="volRange" type="range" min="0.01" max="0.50" step="0.01" value="0.20" />
+              <output id="volOut">0,20</output>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="poupRange">Poupança fixa mensal (%)</label>
+            <div class="range-row">
+              <input id="poupRange" type="range" min="0.10" max="0.80" step="0.01" value="0.50" />
+              <output id="poupOut">0,50</output>
+            </div>
+          </div>
+
+          <a class="btn primary" href="javascript:void(0)" id="recalcBtn">Atualizar cenário</a>
+          <p class="note">Cenários conservadores tendem a usar CDI médio entre 0,40% e 0,60%. Regimes de juros altos costumam aparecer acima de 1,00% ao mês.</p>
+        </div>
+
+        <div class="calc-results">
+          <div class="mini-metrics">
+            <div class="mini-metric">
+              <span>Valor final CDI</span>
+              <strong id="valorCdi">R$ 0,00</strong>
+            </div>
+            <div class="mini-metric">
+              <span>Valor final poupança</span>
+              <strong id="valorPoup">R$ 0,00</strong>
+            </div>
+            <div class="mini-metric">
+              <span>Regime dominante</span>
+              <strong id="regimeTexto">—</strong>
+            </div>
+          </div>
+
+          <div class="mini-metrics">
+            <div class="mini-metric">
+              <span>Média CDI</span>
+              <strong id="mediaCdi">0,00%</strong>
+            </div>
+            <div class="mini-metric">
+              <span>Moda CDI</span>
+              <strong id="modaCdi">0,00%</strong>
+            </div>
+            <div class="mini-metric">
+              <span>Poupança fixa</span>
+              <strong id="poupFixa">0,00%</strong>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3 style="margin-top:0;">Evolução do capital</h3>
+            <canvas id="capitalChart" width="760" height="320"></canvas>
+            <p class="note">A linha do CDI muda conforme o cenário. A poupança permanece como referência fixa.</p>
+          </div>
+
+          <div class="chart-card">
+            <h3 style="margin-top:0;">Distribuição do CDI do cenário</h3>
+            <canvas id="histChart" width="760" height="320"></canvas>
+            <p class="note">A média e a moda do CDI ajudam a observar se o regime dominante supera ou não o benchmark da poupança.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="publicacoes">
+      <h2>Publicações iniciais</h2>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">Post 1</span>
+          <h3>Moda dinâmica e mudança estrutural</h3>
+          <p>Eventos extremos podem afetar a média sem alterar a estrutura. Quando a moda se desloca de classe por vários períodos, o regime mudou.</p>
+          <a class="btn" href="#tese">Ler</a>
+        </article>
+        <article class="card">
+          <span class="tag">Post 2</span>
+          <h3>Por que a moda superou a média no CDI</h3>
+          <p>Regimes de juros muito baixos puxaram a média para baixo, mas a maior densidade histórica permaneceu em níveis superiores.</p>
+          <a class="btn" href="#dados">Ler</a>
+        </article>
+        <article class="card">
+          <span class="tag">Post 3</span>
+          <h3>Calculadora de cenário: CDI, poupança e juros compostos</h3>
+          <p>Ferramenta simples para alterar cenário de CDI, comparar com poupança fixa e observar dominância de regime.</p>
+          <a class="btn" href="#aplicacoes">Ler</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Próximos módulos do site</h2>
+      <ul class="clean">
+        <li>Página de calculadoras com sliders para CDI, CDB e poupança</li>
+        <li>Página de artigos curtos para publicar ideias em sequência</li>
+        <li>Área visual para gráficos de moda, média, gaussiana e classes</li>
+        <li>Versão futura em Streamlit para rodar modelos interativos</li>
+      </ul>
+    </section>
+
+    <footer>
+      Aturia Ideas • estrutura simples para publicar ideias, modelos e leituras de regime com foco em densidade, persistência e mudança estrutural.
+    </footer>
+  </div>
+  <script>
+    const capitalInput = document.getElementById('capitalInput');
+    const mesesRange = document.getElementById('mesesRange');
+    const cdiRange = document.getElementById('cdiRange');
+    const volRange = document.getElementById('volRange');
+    const poupRange = document.getElementById('poupRange');
+    const recalcBtn = document.getElementById('recalcBtn');
+
+    const mesesOut = document.getElementById('mesesOut');
+    const cdiOut = document.getElementById('cdiOut');
+    const volOut = document.getElementById('volOut');
+    const poupOut = document.getElementById('poupOut');
+
+    const valorCdi = document.getElementById('valorCdi');
+    const valorPoup = document.getElementById('valorPoup');
+    const regimeTexto = document.getElementById('regimeTexto');
+    const mediaCdi = document.getElementById('mediaCdi');
+    const modaCdi = document.getElementById('modaCdi');
+    const poupFixa = document.getElementById('poupFixa');
+
+    const capitalChart = document.getElementById('capitalChart');
+    const histChart = document.getElementById('histChart');
+    const ctxCapital = capitalChart.getContext('2d');
+    const ctxHist = histChart.getContext('2d');
+
+    function formatPct(v) {
+      return v.toFixed(2).replace('.', ',') + '%';
+    }
+
+    function formatBRL(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function syncOutputs() {
+      mesesOut.textContent = mesesRange.value;
+      cdiOut.textContent = Number(cdiRange.value).toFixed(2).replace('.', ',');
+      volOut.textContent = Number(volRange.value).toFixed(2).replace('.', ',');
+      poupOut.textContent = Number(poupRange.value).toFixed(2).replace('.', ',');
+    }
+
+    function randomNormal(mean, std) {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      return mean + std * z;
+    }
+
+    function jurosCompostos(capital, taxas) {
+      const arr = [capital];
+      let c = capital;
+      for (const t of taxas) {
+        c = c * (1 + t / 100);
+        arr.push(c);
+      }
+      return arr;
+    }
+
+    function mean(arr) {
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+
+    function histogramData(values, bins = 12) {
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const step = (max - min || 0.01) / bins;
+      const counts = new Array(bins).fill(0);
+      const labels = [];
+      for (let i = 0; i < bins; i++) {
+        const a = min + step * i;
+        const b = i === bins - 1 ? max + 0.0001 : min + step * (i + 1);
+        labels.push(((a + b) / 2).toFixed(2));
+      }
+      for (const val of values) {
+        let idx = Math.floor((val - min) / step);
+        if (!isFinite(idx) || idx < 0) idx = 0;
+        if (idx >= bins) idx = bins - 1;
+        counts[idx] += 1;
+      }
+      const maxIdx = counts.indexOf(Math.max(...counts));
+      const moda = Number(labels[maxIdx]);
+      return { labels, counts, moda };
+    }
+
+    function drawAxes(ctx, width, height, padding) {
+      ctx.strokeStyle = 'rgba(255,255,255,.18)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, height - padding);
+      ctx.lineTo(width - padding, height - padding);
+      ctx.stroke();
+    }
+
+    function drawLineChart(canvas, ctx, seriesA, seriesB) {
+      const width = canvas.width;
+      const height = canvas.height;
+      const padding = 40;
+      ctx.clearRect(0, 0, width, height);
+      drawAxes(ctx, width, height, padding);
+
+      const all = [...seriesA, ...seriesB];
+      const minY = Math.min(...all) * 0.98;
+      const maxY = Math.max(...all) * 1.02;
+
+      function plot(series, color) {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        series.forEach((v, i) => {
+          const x = padding + (i / (series.length - 1 || 1)) * (width - 2 * padding);
+          const y = height - padding - ((v - minY) / (maxY - minY || 1)) * (height - 2 * padding);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      plot(seriesA, '#8cb6ff');
+      plot(seriesB, '#ffd38a');
+
+      ctx.fillStyle = '#dce6ff';
+      ctx.font = '12px Arial';
+      ctx.fillText('CDI', width - 110, 26);
+      ctx.fillStyle = '#8cb6ff';
+      ctx.fillRect(width - 150, 18, 28, 3);
+      ctx.fillStyle = '#dce6ff';
+      ctx.fillText('Poupança', width - 110, 46);
+      ctx.fillStyle = '#ffd38a';
+      ctx.fillRect(width - 150, 38, 28, 3);
+    }
+
+    function drawHistogram(canvas, ctx, hist, media, moda, poup) {
+      const width = canvas.width;
+      const height = canvas.height;
+      const padding = 40;
+      ctx.clearRect(0, 0, width, height);
+      drawAxes(ctx, width, height, padding);
+
+      const maxCount = Math.max(...hist.counts, 1);
+      const barArea = width - 2 * padding;
+      const barWidth = barArea / hist.counts.length * 0.8;
+      const gap = barArea / hist.counts.length * 0.2;
+
+      hist.counts.forEach((count, i) => {
+        const x = padding + i * (barWidth + gap) + gap / 2;
+        const barH = (count / maxCount) * (height - 2 * padding);
+        const y = height - padding - barH;
+        ctx.fillStyle = 'rgba(140,182,255,.65)';
+        ctx.fillRect(x, y, barWidth, barH);
+      });
+
+      const minLabel = Number(hist.labels[0]);
+      const maxLabel = Number(hist.labels[hist.labels.length - 1]);
+      function drawVLine(value, color, text, topY) {
+        const ratio = (value - minLabel) / ((maxLabel - minLabel) || 1);
+        const x = padding + ratio * (width - 2 * padding);
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.moveTo(x, padding);
+        ctx.lineTo(x, height - padding);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = '12px Arial';
+        ctx.fillText(text, Math.min(x + 6, width - 120), topY);
+      }
+
+      drawVLine(media, '#8ff0b8', 'Média CDI', 20);
+      drawVLine(moda, '#ffd38a', 'Moda CDI', 36);
+      drawVLine(poup, '#ff8f8f', 'Poupança', 52);
+    }
+
+    function atualizar() {
+      syncOutputs();
+      const capital = Number(capitalInput.value || 0);
+      const meses = Number(mesesRange.value);
+      const cdiMedio = Number(cdiRange.value);
+      const vol = Number(volRange.value);
+      const poup = Number(poupRange.value);
+
+      const cdi = Array.from({ length: meses }, () => Math.max(randomNormal(cdiMedio, vol), 0.01));
+      const pathCdi = jurosCompostos(capital, cdi);
+      const pathPoup = jurosCompostos(capital, Array.from({ length: meses }, () => poup));
+      const hist = histogramData(cdi, 12);
+      const media = mean(cdi);
+      const moda = hist.moda;
+
+      valorCdi.textContent = formatBRL(pathCdi[pathCdi.length - 1]);
+      valorPoup.textContent = formatBRL(pathPoup[pathPoup.length - 1]);
+      mediaCdi.textContent = formatPct(media);
+      modaCdi.textContent = formatPct(moda);
+      poupFixa.textContent = formatPct(poup);
+      regimeTexto.textContent = moda > poup ? 'CDI dominante' : 'Poupança dominante';
+
+      drawLineChart(capitalChart, ctxCapital, pathCdi, pathPoup);
+      drawHistogram(histChart, ctxHist, hist, media, moda, poup);
+    }
+
+    [mesesRange, cdiRange, volRange, poupRange].forEach(el => el.addEventListener('input', atualizar));
+    capitalInput.addEventListener('input', atualizar);
+    recalcBtn.addEventListener('click', atualizar);
+    atualizar();
+  </script>
+</body>
+</html>
